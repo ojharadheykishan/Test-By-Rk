@@ -76,7 +76,7 @@ npm run dev
 ```
 
 API: `http://localhost:4000`; health check: `http://localhost:4000/health`.
-Frontend static file को local HTTP server से चलाएँ; फिर Sign in के API settings
+`public/index.html` को local HTTP server से चलाएँ; फिर Sign in के API settings
 में `http://localhost:4000/api/v1` दर्ज करें। Cross-origin development के लिए
 ज़रूरत के अनुसार `CORS_ORIGINS` में frontend origin जोड़ें।
 
@@ -134,6 +134,27 @@ payment API जानबूझकर `PAYMENTS_NOT_CONFIGURED` लौटात�
    पर configure करें।
 7. Private file storage, HTTPS, database backups, log monitoring और secret
    rotation की व्यवस्था करें।
+
+## Vercel deployment (frontend और API एक ही project में)
+
+Repository root को Vercel project का Root Directory रखें। Vercel `app.js` से
+Express API deploy करेगा और `public/index.html` को static frontend के रूप में
+serve करेगा। `vercel.json` build के दौरान Prisma Client generate करता है।
+
+Vercel Project Settings → Environment Variables में ये values configure करें:
+
+- `DATABASE_URL`: Supabase PostgreSQL connection string (Prisma के लिए)
+- `JWT_SECRET`: कम-से-कम 32 characters का random secret
+- `CORS_ORIGINS`: Vercel site का exact origin, जैसे
+  `https://your-project.vercel.app` (बिना path या trailing slash)
+- `JWT_EXPIRES_IN`: optional; default `12h`
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`:
+  optional; केवल payments चालू करने पर
+
+Variables बदलने के बाद redeploy करें। Production database पर migration एक बार
+चलाएँ: `npm run db:deploy`। Frontend और API एक ही origin पर होंगे, इसलिए API
+base URL `https://your-project.vercel.app/api/v1` होगा। Preview deployments
+के origins को भी `CORS_ORIGINS` में जोड़ें, यदि उन पर API इस्तेमाल करनी है।
 
 ## अभी आवश्यक production विस्तार
 

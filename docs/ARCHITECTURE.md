@@ -17,13 +17,13 @@ specific; no payment is treated as successful based on a client redirect.
 
 ```text
 Browser (responsive TestBook Pro UI)
-  ├─ Static frontend deployment (Vercel / Render Static Site)
+  ├─ Static frontend (Vercel public/ or Render Static Site)
   ├─ Authenticated REST calls: Authorization: Bearer <JWT>
   ├─ CBT client stores transient answers and syncs them to the API
   └─ Local PDF/OCR and personal study helpers; never authoritative results
              │ HTTPS / JSON
              ▼
-Node.js + Express API (Render Web Service)
+Node.js + Express API (Vercel Function or Render Web Service)
   ├─ Helmet, CORS allow-list, JSON limits, request rate limits
   ├─ Zod request validation, JWT authentication, role-based authorization
   ├─ Services calculate test results on the server
@@ -101,12 +101,14 @@ See `backend/prisma/schema.prisma` for keys, indexes, constraints and fields.
 
 ## Deployment
 
-1. Provision PostgreSQL and set `DATABASE_URL`, `JWT_SECRET`,
-   `CORS_ORIGINS`, and `PORT` on the API host.
+1. Provision PostgreSQL and set `DATABASE_URL`, `JWT_SECRET`, and
+   `CORS_ORIGINS` on the API host. `PORT` is only needed for a long-running
+   server, not a Vercel Function.
 2. From the repository root, run `npm ci` and `npm run db:generate`; apply
-   committed migrations with `npm run db:deploy`, then start with `npm start`.
-3. Configure frontend API base URL to the API origin and deploy the static
-   frontend separately.
+   committed migrations with `npm run db:deploy`.
+3. For one Vercel project, export the Express app from root `app.js` and put
+   the static frontend in `public/`; Vercel serves the API and frontend on one
+   origin. For separate hosts, configure the frontend API base URL explicitly.
 4. Add Razorpay key ID/secret and webhook secret only in the API environment.
 5. Configure private file storage and backups before accepting user uploads.
 6. Enable HTTPS, restrict CORS, rotate secrets, and verify database backups.
